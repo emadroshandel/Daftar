@@ -158,7 +158,7 @@ Keep the project on the Linux file system (for example `~/projects`). It is much
 
 ```bash
 mkdir -p ~/projects && cd ~/projects
-git clone https://github.com/emadroshandel/Daftar.git daftar     # replace <owner> with the repository owner
+git clone https://github.com/emadroshandel/Daftar.git daftar     
 cd daftar
 bash scripts/install_wsl.sh
 ```
