@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar · دفتر</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+<script type="importmap">{ "imports": { "three": "/static/vendor/three.module.min.js" } }</script>
+<script src="/static/vendor/d3.min.js" defer></script>
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#recorder">Skip to recorder</a>
+
+<header class="site-header">
+  <h1>Daftar · <span lang="fa">دفتر</span></h1>
+  <p class="tagline">Voice diary &amp; project log. Runs on your GPU; nothing leaves this PC.</p>
+  <p id="server" class="server-pill"><span class="dot" aria-hidden="true"></span><span id="server-text">Connecting…</span></p>
+</header>
+
+<main id="main" class="layout">
+  <!-- ======================= Recorder ======================= -->
+  <section id="recorder" class="card" aria-labelledby="rec-h" tabindex="-1">
+    <h2 id="rec-h">Record · <span lang="fa">ضبط</span></h2>
+
+    <div class="fields">
+      <div class="field">
+        <label for="mode">Type · <span lang="fa">نوع</span></label>
+        <select id="mode">
+          <option value="auto">Auto</option>
+          <option value="diary">Diary · روزانه</option>
+          <option value="project">Project update · پروژه</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lang">Language · <span lang="fa">زبان</span></label>
+        <select id="lang">
+          <option value="">Auto / mixed</option>
+          <option value="en">English</option>
+          <option value="fa" lang="fa">فارسی</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="project">Project · <span lang="fa">پروژه</span> <span class="opt">(optional)</span></label>
+        <input id="project" list="projlist" autocomplete="off">
+        <datalist id="projlist"></datalist>
+      </div>
+      <div class="field">
+        <label for="version">Version · <span lang="fa">نسخه</span> <span class="opt">(optional)</span></label>
+        <input id="version" autocomplete="off" aria-describedby="version-hint">
+        <span id="version-hint" class="hint">e.g. 2.1 or Rev B</span>
+      </div>
+    </div>
+
+    <div class="rec-area">
+      <div class="orb-wrap">
+        <canvas id="orb" aria-hidden="true"></canvas>
+        <button id="rec" class="rec-btn" type="button" aria-pressed="false" aria-describedby="rec-help">
+          <span class="rec-icon" aria-hidden="true"></span><span class="rec-label">Record</span>
+        </button>
+      </div>
+      <div class="rec-side">
+        <p class="timer"><span id="timer" aria-hidden="true">00:00</span></p>
+        <div class="meter" aria-hidden="true"><div id="meter-bar"></div></div>
+        <p id="rec-help" class="hint">Press to start, press again to stop. Space or Enter also work.</p>
+        <div class="upload">
+          <label for="file">Or upload an audio file</label>
+          <input type="file" id="file" accept="audio/*,video/*">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="typed">…or type a note · <span lang="fa">یا بنویسید</span></label>
+      <textarea id="typed" dir="auto" aria-describedby="typed-hint"></textarea>
+      <span id="typed-hint" class="hint">You can also type a command, e.g. “prepare release notes for Project Alpha 2.1”.</span>
+    </div>
+
+    <div class="actions">
+      <button id="sendText" type="button">Save note</button>
+      <label class="check"><input type="checkbox" id="word-rec" data-remember="word-rec"> Also save a Word copy (.docx)</label>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="alert" class="alert" role="alert"></p>
+
+    <section id="result" class="result" aria-labelledby="result-h" hidden>
+      <h3 id="result-h" class="sr-only">Latest result</h3>
+      <div id="result-body"></div>
+    </section>
+  </section>
+
+  <!-- ======================= Side panel ======================= -->
+  <section class="card side" aria-label="Notes, projects and insights">
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-recent" aria-controls="panel-recent" aria-selected="true">Recent</button>
+      <button role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="false" tabindex="-1">Projects</button>
+      <button role="tab" id="tab-insights" aria-controls="panel-insights" aria-selected="false" tabindex="-1">Insights</button>
+      <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1">Diary summary</button>
+    </div>
+
+    <div role="tabpanel" id="panel-recent" aria-labelledby="tab-recent" tabindex="0">
+      <ul id="recent-list" class="entry-list"></ul>
+    </div>
+
+    <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" tabindex="0" hidden>
+      <ul id="project-list" class="project-list"></ul>
+    </div>
+
+    <div role="tabpanel" id="panel-insights" aria-labelledby="tab-insights" tabindex="0" hidden>
+      <p id="totals" class="totals"></p>
+      <figure class="chart">
+        <figcaption id="act-h">Notes per day, last 30 days</figcaption>
+        <div id="activity-chart"></div>
+        <p id="activity-readout" class="hint readout" aria-live="polite"></p>
+        <details>
+          <summary>Show as a table</summary>
+          <div id="activity-table"></div>
+        </details>
+      </figure>
+      <figure class="chart">
+        <figcaption>
+          <label for="proj-select">Change types for project</label>
+          <select id="proj-select"></select>
+        </figcaption>
+        <div id="types-chart"></div>
+      </figure>
+    </div>
+
+    <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" tabindex="0" hidden>
+      <div class="fields three">
+        <div class="field"><label for="s-from">From</label><input type="date" id="s-from"></div>
+        <div class="field"><label for="s-to">To</label><input type="date" id="s-to"></div>
+        <div class="field"><label for="s-lang">Language</label>
+          <select id="s-lang"><option value="">Default</option><option value="en">English</option><option value="fa" lang="fa">فارسی</option></select>
+        </div>
+      </div>
+      <p class="hint">Leave the dates empty for the last 7 days.</p>
+      <div class="actions">
+        <button id="sum-btn" class="primary" type="button">Summarise diary</button>
+        <label class="check"><input type="checkbox" id="word-sum" data-remember="word-sum"> Also save as Word (.docx)</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= Output ======================= -->
+  <section class="card output" aria-labelledby="out-h">
+    <h2 id="out-h">Output · <span lang="fa">خروجی</span></h2>
+    <div id="output" aria-live="polite"><p class="muted">Release notes and summaries appear here.</p></div>
+  </section>
+</main>
+</body>
+</html>

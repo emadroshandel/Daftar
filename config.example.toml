@@ -1,0 +1,49 @@
+# Daftar configuration. Copy to config.toml (next to pyproject.toml) or ~/.config/daftar/config.toml
+# or point DAFTAR_CONFIG at it.
+
+[paths]
+# Where audio, entries and the generated Markdown go.
+# Tip (WSL2): put it on the Windows side so you can open the notes in Explorer / Obsidian / VS Code:
+#   data_dir = "/mnt/c/Users/<your-windows-user>/Documents/Daftar"
+data_dir = "~/daftar-data"
+
+[stt]
+engine = "faster-whisper"      # "faster-whisper" (default, fast) or "transformers" (fallback)
+model = "large-v3"             # large-v3 is the most accurate for English and Farsi. "large-v3-turbo" is faster.
+device = "cuda"                # "cuda" for an NVIDIA GPU
+compute_type = "float16"       # float16 | int8_float16 | int8
+beam_size = 5
+vad = true                     # skip silences, reduces Whisper hallucinations
+# Words Whisper should spell correctly (names, parts, jargon). Used as a hint for the decoder.
+vocabulary = [
+  "STM32", "PCB", "firmware", "bootloader", "CAN bus", "e-paper", "GitHub", "Qwen",
+]
+
+[llm]
+backend = "ollama"             # "ollama" or "openai" (llama.cpp server or any OpenAI-compatible endpoint)
+base_url = "http://localhost:11434"   # llama.cpp: "http://localhost:8080"
+model = "qwen3.6:27b"          # any chat model you have pulled; smaller models work but clean up less well
+api_key = ""                   # only for OpenAI-compatible servers that require a key
+temperature = 0.2
+num_ctx = 16384
+keep_alive = "15m"             # Ollama only: how long the model stays in VRAM after a request
+timeout_s = 600
+
+[output]
+timezone = ""                  # e.g. "Europe/London"; empty = system local time
+release_language = "en"        # language of generated release notes: "en" or "fa"
+summary_language = "same"      # diary summaries: "en", "fa" or "same" (follow the entries)
+diary_translation = ""         # "" = none; "en" adds an English translation under Farsi diary entries
+
+[server]
+host = "127.0.0.1"             # "0.0.0.0" to reach the page from other devices on your LAN (see README)
+port = 8765
+
+# Known projects. Aliases let you say a short name or a local spelling and still land in the same project.
+[[projects]]
+name = "Project Alpha"
+aliases = ["PA", "alpha", "پروژه آلفا"]
+
+[[projects]]
+name = "Daftar"
+aliases = ["voice diary app", "دفتر"]

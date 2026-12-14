@@ -1,0 +1,18 @@
+# local configuration and data (never commit your notes or recordings)
+config.toml
+*.local.toml
+daftar-data/
+data/
+audio/
+entries/
+diary/
+projects/
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
